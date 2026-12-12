@@ -8,7 +8,8 @@ Mỗi ngày 4 bản tin: sáng (đăng 8 giờ), trưa (12 giờ), chiều (16 g
 Mỗi bản gồm video, hình thumbnail ghi "BẢN TIN SÁNG, Ngày … tháng … năm …" và file mô tả khi đăng.
 
 Bốn bước chạy lần lượt: `kich-ban`, `giong-doc`, `hinh`, `video`; lệnh `tu-dong` chạy cả bốn rồi gửi
-thumbnail, video và phần mô tả về Telegram. Video thành phẩm được chép ra `~/Desktop/video_hang_ngay`.
+video, chú thích và danh sách nguồn về Telegram (thumbnail vẫn được vẽ và lưu cạnh video, nhưng
+không gửi; muốn gửi thì đặt `GUI_THUMBNAIL = True`). Video thành phẩm được chép ra `~/Desktop/video_hang_ngay`.
 
 ## Lịch chạy tự động trên GitHub
 
