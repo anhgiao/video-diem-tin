@@ -68,12 +68,16 @@ jobs:
       - name: Lưu sổ tin đã dùng
         if: always()
         run: |
-          git add -f du-lieu/da-dung.json 2>/dev/null || exit 0
+          [ -f du-lieu/da-dung.json ] || exit 0
+          git add -f du-lieu/da-dung.json
           git diff --cached --quiet && exit 0
           git -c user.name="ban-tin-bot" -c user.email="ban-tin-bot@users.noreply.github.com" \
               commit -q -m "Ghi sổ tin đã dùng"
-          git pull -q --rebase
-          git push -q
+          # Kho có thể đã có commit mới trong lúc chạy: lấy đủ lịch sử rồi xếp commit sổ lên trên.
+          git fetch -q --unshallow origin main || git fetch -q origin main
+          git -c user.name="ban-tin-bot" -c user.email="ban-tin-bot@users.noreply.github.com" \
+              rebase -q origin/main
+          git push -q origin HEAD:main
       - name: Giữ video làm bản dự phòng 3 ngày
         if: always()
         uses: actions/upload-artifact@v4
