@@ -88,7 +88,8 @@ nhờ ChatGPT lọc theo dòng mô tả (để không dùng nhầm ảnh của s
 ```
 
 Dựng video dọc 1080×1920 từ giọng đọc, phụ đề và hình, vẽ thumbnail, rồi chép ra
-`~/Desktop/video_hang_ngay` kèm file `-mo-ta.txt` (tiêu đề, mô tả, hashtag, nguồn tin, nguồn hình).
+`~/Desktop/video_hang_ngay` kèm hai file: `-chu-thich.txt` (tiêu đề, mô tả, tên nguồn, hashtag; không có
+link, để dán khi đăng) và `-nguon.txt` (link bài gốc và nguồn hình; để lưu, không đăng).
 Thêm `--thu 30` để chỉ dựng 30 giây đầu xem thử. Video giữ chất lượng gốc, không ép dung lượng.
 
 ```bash

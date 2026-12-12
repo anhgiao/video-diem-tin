@@ -305,22 +305,28 @@ def ve_thumbnail(thu_muc, loai):
 
 
 def chep_ra(thu_muc, loai, tep_video):
-    """Chép video và phần mô tả khi đăng ra thư mục video thành phẩm."""
+    """Chép video, chú thích để đăng và danh sách nguồn ra thư mục video thành phẩm."""
     du_lieu = json.loads((thu_muc / "kich-ban.json").read_text(encoding="utf-8"))
     ban = du_lieu["kich_ban"][loai]
     ch.THU_MUC_VIDEO.mkdir(parents=True, exist_ok=True)
     ten = "%s-%s" % (du_lieu.get("ten_tep") or du_lieu["ma"].replace("/", "-"), loai)
     dich = ch.THU_MUC_VIDEO / (ten + ".mp4")
     shutil.copy(str(tep_video), str(dich))
-    nguon = []
+    nguon, ten_nguon = [], []
     for t in ban["cac_tin"]:
         if t["so_tin"] < len(du_lieu["tin"]):
-            nguon += ["- %s: %s" % (ch.TEN_NGUON[b["source"]], b["link"]) for b in du_lieu["tin"][t["so_tin"]]["bai"]]
+            bai = du_lieu["tin"][t["so_tin"]]["bai"]
+            nguon += ["- %s: %s" % (ch.TEN_NGUON[b["source"]], b["link"]) for b in bai]
+            ten_nguon += [ch.TEN_NGUON[b["source"]] for b in bai]
+    # Chú thích để dán khi đăng: không có link nào, vì Facebook giảm lượt tiếp cận của bài nhiều link.
+    chu_thich = [ban["tieu_de_video"], "", ban["mo_ta"], "",
+                 "Nguồn: " + ", ".join(dict.fromkeys(ten_nguon)), "", " ".join(ban["hashtag"])]
+    (ch.THU_MUC_VIDEO / (ten + "-chu-thich.txt")).write_text("\n".join(chu_thich), encoding="utf-8")
+    # Danh sách link bài gốc và nguồn hình: để lưu và tra cứu, không đăng.
     ghi_nguon = thu_muc / "ghi-nguon-hinh.txt"
-    mo_ta = [ban["tieu_de_video"], "", ban["mo_ta"], "", " ".join(ban["hashtag"]), "", "Nguồn tin:"]
-    mo_ta += list(dict.fromkeys(nguon))
-    mo_ta += ["", ghi_nguon.read_text(encoding="utf-8") if ghi_nguon.exists() else ""]
-    (ch.THU_MUC_VIDEO / (ten + "-mo-ta.txt")).write_text("\n".join(mo_ta), encoding="utf-8")
+    luu = ["Nguồn tin:"] + list(dict.fromkeys(nguon))
+    luu += ["", ghi_nguon.read_text(encoding="utf-8") if ghi_nguon.exists() else ""]
+    (ch.THU_MUC_VIDEO / (ten + "-nguon.txt")).write_text("\n".join(luu), encoding="utf-8")
     bia = thu_muc / ("thumbnail-%s.jpg" % loai)
     if bia.exists():
         shutil.copy(str(bia), str(ch.THU_MUC_VIDEO / (ten + "-thumbnail.jpg")))
