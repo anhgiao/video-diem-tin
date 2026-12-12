@@ -59,7 +59,7 @@ TEN_BAN_TIN = ["sáng", "trưa", "chiều", "tối"]
 # Các bản được làm cho mỗi bản tin. Thêm "ngang" nếu muốn có cả video ngang cho YouTube.
 CAC_LOAI = ["doc"]
 WATERMARK = "Tin nhanh 247"  # chữ mờ giữa khung hình; để trống thì không có
-GIAY_THUMBNAIL = 2.5  # hình thumbnail phủ kín khung hình trong bấy nhiêu giây đầu video; 0: không ghép
+GIAY_THUMBNAIL = 0  # số giây đầu video bị hình thumbnail phủ kín (ví dụ 2.5); 0: không ghép thumbnail vào video
 CO_PHU_DE = True  # chèn phụ đề tiếng Việt vào video
 # Video được gửi thẳng trong Telegram, mà bot chỉ gửi được file dưới 50 MB. Tool tính tốc độ bit
 # của hình theo độ dài video sao cho file nặng tối đa chừng này (MB). Đặt 0: không ép dung lượng.
