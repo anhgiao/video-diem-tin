@@ -12,8 +12,9 @@ thumbnail, video và phần mô tả về Telegram. Video thành phẩm được
 
 ## Lịch chạy tự động trên GitHub
 
-File `.github/workflows/ban-tin.yml` chạy lệnh `tu-dong` lúc 7, 11, 15, 19 giờ Việt Nam (trước giờ đăng
-60 phút, vì GitHub hay chạy lịch trễ). Cần bốn secret trong Settings → Secrets and variables → Actions:
+File `.github/workflows/ban-tin.yml` chạy lệnh `tu-dong` hai lần cho mỗi bản tin: lần chính trước giờ đăng
+80 phút (6:40, 10:40, 14:40, 18:40 giờ Việt Nam) và lần dự phòng trước 50 phút, vì lịch của GitHub hay trễ
+và có khi bỏ hẳn một lần chạy. Lần chạy sau thấy bản tin đã làm thì tự bỏ qua. Cần bốn secret trong Settings → Secrets and variables → Actions:
 `OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
 báo về Telegram. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
 `diemtin/cau_hinh.py` nếu muốn đưa file lên mục Releases của kho và nhận link tải thay vì nhận video. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng

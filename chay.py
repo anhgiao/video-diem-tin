@@ -373,6 +373,12 @@ def lenh_tu_dong(tham_so):
     thu_muc = ch.THU_MUC_KET_QUA / ngay / ("ban-%d" % so_ban)
     ten = "%s ngày %s" % (ten_ban_tin(so_ban), bay_gio.strftime("%d/%m/%Y"))
     print("===== %s — bắt đầu lúc %s =====" % (ten, bay_gio.strftime("%H:%M")), flush=True)
+    if tham_so.bo_qua_neu_da_lam:
+        # Lịch có lần chạy chính và lần chạy dự phòng; bản tin đã ghi sổ thì lần sau không làm lại.
+        ma = "%s/ban-%d" % (ngay, so_ban)
+        if any(ma in cac_ban for cac_ban in lay_tin.doc_so().values()):
+            print("Bản tin này đã được làm rồi, bỏ qua.")
+            return
     viec = argparse.Namespace(ban=so_ban, ngay=ngay, thu=None, chi=None)
     # Bước nào đã có kết quả thì dùng lại, để chạy lại sau lỗi không phải làm từ đầu.
     buoc = [
@@ -448,6 +454,8 @@ def main():
                     help="số bản tin trong ngày (mặc định: theo giờ hiện tại)")
     td.add_argument("--khong-gui", action="store_true", help="không gửi Telegram")
     td.add_argument("--lam-lai", action="store_true", help="làm lại từ đầu, không dùng kết quả đã có")
+    td.add_argument("--bo-qua-neu-da-lam", action="store_true",
+                    help="không làm gì nếu sổ tin cho thấy bản tin này đã được làm (dùng cho lịch dự phòng)")
     tham_so = phan_tich.parse_args()
     if tham_so.lenh == "thong-ke":
         lenh_thong_ke(tham_so)

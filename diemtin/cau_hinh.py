@@ -56,8 +56,6 @@ GIO_VN = timezone(timedelta(hours=7))
 # Giờ đăng (giờ Việt Nam) của 4 bản tin mỗi ngày. Bản cuối là bản tổng hợp trong ngày.
 GIO_BAN_TIN = [8, 12, 16, 20]
 TEN_BAN_TIN = ["sáng", "trưa", "chiều", "tối"]
-# Bắt đầu làm trước giờ đăng bấy nhiêu phút, để video xong trước giờ đăng khoảng 15 phút.
-PHUT_LAM_TRUOC = 60
 # Các bản được làm cho mỗi bản tin. Thêm "ngang" nếu muốn có cả video ngang cho YouTube.
 CAC_LOAI = ["doc"]
 WATERMARK = "Tin nhanh 247"  # chữ mờ giữa khung hình; để trống thì không có
