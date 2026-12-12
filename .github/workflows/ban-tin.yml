@@ -1,0 +1,89 @@
+# Làm 4 bản tin video mỗi ngày (sáng, trưa, chiều, tối) rồi gửi về Telegram.
+# Giờ đăng là 8h, 12h, 16h, 20h giờ Việt Nam; bắt đầu làm trước 60 phút vì GitHub
+# hay chạy lịch trễ 5 đến 30 phút.
+#
+# Cần bốn secret trong Settings → Secrets and variables → Actions:
+#   OPENAI_API_KEY, PIXABAY_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+name: Làm bản tin video
+
+on:
+  schedule:            # giờ UTC = giờ Việt Nam trừ 7
+    - cron: '0 0 * * *'    # 7:00  → bản tin sáng
+    - cron: '0 4 * * *'    # 11:00 → bản tin trưa
+    - cron: '0 8 * * *'    # 15:00 → bản tin chiều
+    - cron: '0 12 * * *'   # 19:00 → bản tin tối
+  workflow_dispatch:
+    inputs:
+      ban:
+        description: 'Bản tin: 1 sáng, 2 trưa, 3 chiều, 4 tối (bỏ trống: theo giờ hiện tại)'
+        required: false
+      gui:
+        description: 'Gửi video về Telegram'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # để lưu sổ tin đã dùng (du-lieu/da-dung.json) vào kho
+
+concurrency:
+  group: ban-tin
+  cancel-in-progress: false
+
+jobs:
+  ban-tin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      LICH: ${{ github.event.schedule }}
+      BAN_NHAP: ${{ inputs.ban }}
+      GUI: ${{ inputs.gui }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Cài thư viện và phông chữ
+        run: |
+          pip install -q -r requirements.txt
+          fc-match "Liberation Sans:bold" | grep -qi liberation || sudo apt-get install -y -q fonts-liberation
+      - name: Làm bản tin
+        run: |
+          case "$LICH" in
+            '0 0 * * *')  ban=1 ;;
+            '0 4 * * *')  ban=2 ;;
+            '0 8 * * *')  ban=3 ;;
+            '0 12 * * *') ban=4 ;;
+            *)            ban="$BAN_NHAP" ;;
+          esac
+          tham_so=()
+          case "$ban" in 1|2|3|4) tham_so+=(--ban "$ban") ;; esac
+          [ "$GUI" = "false" ] && tham_so+=(--khong-gui)
+          python -u chay.py tu-dong "${tham_so[@]}"
+      - name: Lưu sổ tin đã dùng
+        if: always()
+        run: |
+          git add -f du-lieu/da-dung.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git -c user.name="ban-tin-bot" -c user.email="ban-tin-bot@users.noreply.github.com" \
+              commit -q -m "Ghi sổ tin đã dùng"
+          git push -q
+      - name: Giữ video làm bản dự phòng 3 ngày
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ban-tin-${{ github.run_id }}
+          path: ~/Desktop/video_hang_ngay/
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Báo Telegram khi quy trình bị lỗi ngoài tool
+        if: failure()
+        run: |
+          [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ] || exit 0
+          curl -s -o /dev/null --max-time 30 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ Quy trình làm bản tin video trên GitHub bị lỗi. Xem: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
