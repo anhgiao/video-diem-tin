@@ -62,8 +62,9 @@ PHUT_LAM_TRUOC = 60
 CAC_LOAI = ["doc"]
 WATERMARK = "Tin nhanh 247"  # chữ mờ giữa khung hình; để trống thì không có
 CO_PHU_DE = True  # chèn phụ đề tiếng Việt vào video
-# Trần tốc độ bit của hình, để video 3 phút nhẹ hơn 50 MB (giới hạn gửi file của bot Telegram).
-BIT_HINH_TOI_DA = "1600k"
+# Trần tốc độ bit của hình, ví dụ "1600k" để video 3 phút nhẹ hơn 50 MB (giới hạn gửi file của bot
+# Telegram). Để trống: không ép, giữ chất lượng gốc; video khi đó được giao bằng link tải.
+BIT_HINH_TOI_DA = ""
 
 # Tốc độ đọc (tiếng/giây), đo bằng giọng vi-VN-HoaiMyNeural ở tốc độ +0%:
 # 731 tiếng đọc hết 216 giây. Đổi giọng hoặc TOC_DO_GIONG thì đo lại bằng lệnh giong-doc.

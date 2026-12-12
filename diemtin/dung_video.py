@@ -251,8 +251,9 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
         chuoi = "[0:v]%s[nen];[2:v]scale=%d:%d[lg];[nen][lg]overlay=%d:%d:shortest=1[v]" % (
             ",".join(loc) or "null", co, co, x, y)
     _ff(vao + ["-filter_complex", chuoi, "-map", "[v]", "-map", "1:a",
-         "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", ch.BIT_HINH_TOI_DA,
-         "-bufsize", "3200k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
+         "-c:v", "libx264", "-preset", "medium", "-crf", "20"]
+        + (["-maxrate", ch.BIT_HINH_TOI_DA, "-bufsize", "3200k"] if ch.BIT_HINH_TOI_DA else [])
+        + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
         + (["-t", str(gioi_han)] if gioi_han else []) + [str(ra)], tam)
     shutil.rmtree(str(tam))
     return ra

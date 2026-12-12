@@ -325,7 +325,7 @@ def lenh_chuyen_de(tham_so):
 
 def gui_telegram(thu_muc, bao=print):
     """Gửi thumbnail, video và phần mô tả của một bản tin về Telegram. Mỗi bản chỉ gửi một lần."""
-    from diemtin import telegram
+    from diemtin import kho_tai, telegram
     du_lieu = json.loads((thu_muc / "kich-ban.json").read_text(encoding="utf-8"))
     dau = thu_muc / "da-gui-telegram.txt"
     if dau.exists():
@@ -337,12 +337,26 @@ def gui_telegram(thu_muc, bao=print):
         video, bia = ch.THU_MUC_VIDEO / (ten + ".mp4"), ch.THU_MUC_VIDEO / (ten + "-thumbnail.jpg")
         giay = json.loads((thu_muc / ("thoi-luong-%s.json" % loai)).read_text(encoding="utf-8"))["tong_giay"]
         nhan = "%s, %s" % (du_lieu.get("ten_ban_tin") or "Bản tin", (du_lieu.get("ngay_chu") or "").lower())
+        mo_ta = ch.THU_MUC_VIDEO / (ten + "-mo-ta.txt")
+        nang = video.stat().st_size / 1e6
         if bia.exists():
             telegram.gui_anh(bia, "Thumbnail: " + nhan)
-        rong, cao = ch.BAN[loai]["kho"]
-        telegram.gui_video(video, "%s\n%s" % (nhan, ban["tieu_de_video"]), rong, cao, giay,
-                           bia if bia.exists() else None)
-        telegram.gui_tin((ch.THU_MUC_VIDEO / (ten + "-mo-ta.txt")).read_text(encoding="utf-8"))
+        if kho_tai.dung_duoc():
+            # Giao bằng link tải file gốc: Telegram không nén, và không vướng giới hạn 50 MB của bot.
+            link = kho_tai.dua_len(ten, nhan, [(video, "video/mp4")] + (
+                [(bia, "image/jpeg")] if bia.exists() else []) + [(mo_ta, "text/plain; charset=utf-8")])
+            telegram.gui_tin("🎬 %s\n%s\n\nTải video gốc (%d phút %02d giây, %.0f MB):\n%s%s" % (
+                nhan, ban["tieu_de_video"], giay // 60, giay % 60, nang, link[video.name],
+                "\n\nTải thumbnail:\n" + link[bia.name] if bia.exists() else ""))
+            kho_tai.don_cu(bao)
+        elif video.stat().st_size < telegram.GIOI_HAN_TEP:
+            rong, cao = ch.BAN[loai]["kho"]
+            telegram.gui_video(video, "%s\n%s" % (nhan, ban["tieu_de_video"]), rong, cao, giay,
+                               bia if bia.exists() else None)
+        else:
+            telegram.gui_tin("🎬 %s đã xong (%.0f MB, quá 50 MB nên không gửi được qua bot). "
+                             "File nằm ở %s trên máy làm video." % (nhan, nang, video))
+        telegram.gui_tin(mo_ta.read_text(encoding="utf-8"))
     dau.write_text(datetime.now(ch.GIO_VN).isoformat(), encoding="utf-8")
     bao("Đã gửi Telegram.")
 
