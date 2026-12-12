@@ -342,7 +342,7 @@ def gui_telegram(thu_muc, bao=print):
         nang = video.stat().st_size / 1e6
         if bia.exists():
             telegram.gui_anh(bia, "Thumbnail: " + nhan)
-        if kho_tai.dung_duoc():
+        if ch.GIAO_BANG_LINK and kho_tai.dung_duoc():
             # Giao bằng link tải file gốc: Telegram không nén, và không vướng giới hạn 50 MB của bot.
             link = kho_tai.dua_len(ten, nhan, [(video, "video/mp4")] + (
                 [(bia, "image/jpeg")] if bia.exists() else []))

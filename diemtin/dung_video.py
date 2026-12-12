@@ -244,6 +244,12 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
     ra = thu_muc / ("video-%s.mp4" % loai)
     bao("    ghép hình, tiếng%s…" % (" và phụ đề" if phu_de else ""))
     vao = ["-i", "hinh.mp4", "-i", str(thu_muc / ("giong-doc-%s.mp3" % loai))]
+    tran_bit = []
+    if ch.MB_TOI_DA and not gioi_han:
+        # Chia dung lượng cho phép theo độ dài video, trừ phần tiếng (128k) và 3% cho phần đóng gói.
+        giay = json.loads((thu_muc / ("thoi-luong-%s.json" % loai)).read_text(encoding="utf-8"))["tong_giay"]
+        kbit = min(6000, int(ch.MB_TOI_DA * 8000 * 0.97 / giay - 128))
+        tran_bit = ["-maxrate", "%dk" % kbit, "-bufsize", "%dk" % (kbit * 2)]
     chuoi = "[0:v]%s[v]" % (",".join(loc) or "null")
     if LOGO.exists():
         x, y, co = bo["logo"]
@@ -252,7 +258,7 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
             ",".join(loc) or "null", co, co, x, y)
     _ff(vao + ["-filter_complex", chuoi, "-map", "[v]", "-map", "1:a",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20"]
-        + (["-maxrate", ch.BIT_HINH_TOI_DA, "-bufsize", "3200k"] if ch.BIT_HINH_TOI_DA else [])
+        + tran_bit
         + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
         + (["-t", str(gioi_han)] if gioi_han else []) + [str(ra)], tam)
     shutil.rmtree(str(tam))

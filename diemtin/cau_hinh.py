@@ -62,9 +62,11 @@ PHUT_LAM_TRUOC = 60
 CAC_LOAI = ["doc"]
 WATERMARK = "Tin nhanh 247"  # chữ mờ giữa khung hình; để trống thì không có
 CO_PHU_DE = True  # chèn phụ đề tiếng Việt vào video
-# Trần tốc độ bit của hình, ví dụ "1600k" để video 3 phút nhẹ hơn 50 MB (giới hạn gửi file của bot
-# Telegram). Để trống: không ép, giữ chất lượng gốc; video khi đó được giao bằng link tải.
-BIT_HINH_TOI_DA = ""
+# Video được gửi thẳng trong Telegram, mà bot chỉ gửi được file dưới 50 MB. Tool tính tốc độ bit
+# của hình theo độ dài video sao cho file nặng tối đa chừng này (MB). Đặt 0: không ép dung lượng.
+MB_TOI_DA = 46
+# True: đưa file lên mục Releases của kho GitHub và gửi link tải thay vì gửi video (chỉ khi chạy trên GitHub).
+GIAO_BANG_LINK = False
 
 # Tốc độ đọc (tiếng/giây), đo bằng giọng vi-VN-HoaiMyNeural ở tốc độ +0%:
 # 731 tiếng đọc hết 216 giây. Đổi giọng hoặc TOC_DO_GIONG thì đo lại bằng lệnh giong-doc.

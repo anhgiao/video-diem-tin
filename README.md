@@ -15,8 +15,8 @@ thumbnail, video và phần mô tả về Telegram. Video thành phẩm được
 File `.github/workflows/ban-tin.yml` chạy lệnh `tu-dong` lúc 7, 11, 15, 19 giờ Việt Nam (trước giờ đăng
 60 phút, vì GitHub hay chạy lịch trễ). Cần bốn secret trong Settings → Secrets and variables → Actions:
 `OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
-báo về Telegram. Video được đưa lên mục Releases của kho (tự xóa sau 7 ngày) và Telegram nhận link tải
-file gốc, vì bot Telegram chỉ gửi được file dưới 50 MB. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng
+báo về Telegram. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
+`diemtin/cau_hinh.py` nếu muốn đưa file lên mục Releases của kho và nhận link tải thay vì nhận video. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng
 (`du-lieu/da-dung.json`) được quy trình tự lưu vào kho sau mỗi lần chạy.
 
 ## Cài đặt
@@ -90,7 +90,8 @@ nhờ ChatGPT lọc theo dòng mô tả (để không dùng nhầm ảnh của s
 Dựng video dọc 1080×1920 từ giọng đọc, phụ đề và hình, vẽ thumbnail, rồi chép ra
 `~/Desktop/video_hang_ngay` kèm hai file: `-chu-thich.txt` (tiêu đề, mô tả, tên nguồn, hashtag; không có
 link, để dán khi đăng) và `-nguon.txt` (link bài gốc và nguồn hình; để lưu, không đăng).
-Thêm `--thu 30` để chỉ dựng 30 giây đầu xem thử. Video giữ chất lượng gốc, không ép dung lượng.
+Thêm `--thu 30` để chỉ dựng 30 giây đầu xem thử. Tốc độ bit của hình được tính theo độ dài video để
+file nặng tối đa khoảng 46 MB (`MB_TOI_DA`), vì bot Telegram chỉ gửi được file dưới 50 MB.
 
 ```bash
 .venv/bin/python chay.py tu-dong --khong-gui
