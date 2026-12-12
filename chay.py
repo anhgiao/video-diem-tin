@@ -231,9 +231,8 @@ def lenh_video(tham_so):
     for loai in cac_loai:
         print("Đang dựng video: %s…" % ch.BAN[loai]["ten"])
         try:
+            dung_video.ve_thumbnail(thu_muc, loai)  # vẽ trước, vì thumbnail được ghép vào đầu video
             tep = dung_video.dung(thu_muc, loai, gioi_han=tham_so.thu, phu_de=ch.CO_PHU_DE)
-            if not tham_so.thu:
-                dung_video.ve_thumbnail(thu_muc, loai)
         except RuntimeError as loi:
             sys.exit(str(loi))
         if tham_so.thu:

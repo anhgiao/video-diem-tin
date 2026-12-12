@@ -87,7 +87,8 @@ nhờ ChatGPT lọc theo dòng mô tả (để không dùng nhầm ảnh của s
 .venv/bin/python chay.py video
 ```
 
-Dựng video dọc 1080×1920 từ giọng đọc, phụ đề và hình, vẽ thumbnail, rồi chép ra
+Dựng video dọc 1080×1920 từ giọng đọc, phụ đề và hình, vẽ thumbnail (cũng được ghép phủ kín
+2,5 giây đầu video), rồi chép ra
 `~/Desktop/video_hang_ngay` kèm hai file: `-chu-thich.txt` (tiêu đề, mô tả, tên nguồn, hashtag; không có
 link, để dán khi đăng) và `-nguon.txt` (link bài gốc và nguồn hình; để lưu, không đăng).
 Thêm `--thu 30` để chỉ dựng 30 giây đầu xem thử. Tốc độ bit của hình được tính theo độ dài video để

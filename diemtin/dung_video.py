@@ -239,8 +239,6 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
         loc.append("drawtext=fontfile=dam.ttf:textfile=%s:fontsize=%d:fontcolor=white@0.32:"
                    "shadowcolor=black@0.25:shadowx=2:shadowy=2:x=(w-tw)/2:y=(h-th)/2" % (
                        _chu(tam, "watermark.txt", ch.WATERMARK), 64 if loai == "doc" else 72))
-    if phu_de:
-        loc.append("ass=phu-de.ass:fontsdir=.")
     ra = thu_muc / ("video-%s.mp4" % loai)
     bao("    ghép hình, tiếng%s…" % (" và phụ đề" if phu_de else ""))
     vao = ["-i", "hinh.mp4", "-i", str(thu_muc / ("giong-doc-%s.mp3" % loai))]
@@ -250,12 +248,22 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
         giay = json.loads((thu_muc / ("thoi-luong-%s.json" % loai)).read_text(encoding="utf-8"))["tong_giay"]
         kbit = min(6000, int(ch.MB_TOI_DA * 8000 * 0.97 / giay - 128))
         tran_bit = ["-maxrate", "%dk" % kbit, "-bufsize", "%dk" % (kbit * 2)]
-    chuoi = "[0:v]%s[v]" % (",".join(loc) or "null")
+    # Xếp lớp từ dưới lên: hình + chữ, logo, thumbnail phủ kín mấy giây đầu, rồi phụ đề trên cùng.
+    chuoi, lop, so_vao = ["[0:v]%s[l0]" % (",".join(loc) or "null")], 0, 2
     if LOGO.exists():
         x, y, co = bo["logo"]
-        vao += ["-loop", "1", "-i", str(LOGO)]  # lặp ảnh logo để nó hiện suốt video
-        chuoi = "[0:v]%s[nen];[2:v]scale=%d:%d[lg];[nen][lg]overlay=%d:%d:shortest=1[v]" % (
-            ",".join(loc) or "null", co, co, x, y)
+        vao += ["-loop", "1", "-i", str(LOGO)]  # lặp ảnh để nó hiện suốt video
+        chuoi.append("[%d:v]scale=%d:%d[lg];[l%d][lg]overlay=%d:%d:shortest=1[l%d]" % (
+            so_vao, co, co, lop, x, y, lop + 1))
+        lop, so_vao = lop + 1, so_vao + 1
+    bia = thu_muc / ("thumbnail-%s.jpg" % loai)
+    if ch.GIAY_THUMBNAIL and bia.exists():
+        vao += ["-loop", "1", "-i", str(bia)]
+        chuoi.append("[l%d][%d:v]overlay=0:0:enable='lt(t,%.2f)':shortest=1[l%d]" % (
+            lop, so_vao, ch.GIAY_THUMBNAIL, lop + 1))
+        lop, so_vao = lop + 1, so_vao + 1
+    chuoi.append("[l%d]%s[v]" % (lop, "ass=phu-de.ass:fontsdir=." if phu_de else "null"))
+    chuoi = ";".join(chuoi)
     _ff(vao + ["-filter_complex", chuoi, "-map", "[v]", "-map", "1:a",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20"]
         + tran_bit
