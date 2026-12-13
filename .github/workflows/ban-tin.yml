@@ -1,8 +1,8 @@
 # Làm 4 bản tin video mỗi ngày (sáng, trưa, chiều, tối) rồi gửi về Telegram.
-# Giờ đăng là 8h, 12h, 16h, 20h giờ Việt Nam. Lịch của GitHub hay trễ, có khi bỏ hẳn một lần chạy,
-# nên mỗi bản có hai lần hẹn: lần chính trước giờ đăng 140 phút và lần dự phòng trước 80 phút.
-# Lần nào chạy sau mà thấy bản tin đã làm rồi thì tự bỏ qua. Tránh hẹn đúng phút 0 vì đó là lúc
-# GitHub quá tải nhất.
+# Giờ đăng là 8h, 12h, 16h, 20h giờ Việt Nam. Lịch của GitHub trễ một đến hai tiếng, có khi bỏ hẳn
+# một lần chạy, nên lần chạy chính do một dịch vụ hẹn giờ bên ngoài (cron-job.org) gọi vào
+# workflow_dispatch lúc 7:30, 11:30, 15:30, 19:30 (không điền ô "ban"). Lịch của GitHub bên dưới
+# chỉ là dự phòng. Lần nào chạy sau mà thấy bản tin đã làm rồi thì tự bỏ qua.
 #
 # Cần bốn secret trong Settings → Secrets and variables → Actions:
 #   OPENAI_API_KEY, PIXABAY_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
@@ -10,12 +10,11 @@ name: Làm bản tin video
 
 on:
   schedule:            # giờ UTC = giờ Việt Nam trừ 7
-    - cron: '40 22,2,6,10 * * *'   # 5:40, 9:40, 13:40, 17:40 giờ Việt Nam (lần chính)
-    - cron: '40 23,3,7,11 * * *'   # 6:40, 10:40, 14:40, 18:40 giờ Việt Nam (lần dự phòng)
+    - cron: '40 23,3,7,11 * * *'   # 6:40, 10:40, 14:40, 18:40 giờ Việt Nam (dự phòng, thường trễ)
   workflow_dispatch:
     inputs:
       ban:
-        description: 'Bản tin: 1 sáng, 2 trưa, 3 chiều, 4 tối (bỏ trống: theo giờ hiện tại)'
+        description: 'Bản tin: 1 sáng, 2 trưa, 3 chiều, 4 tối (bỏ trống: theo giờ hiện tại, bỏ qua nếu đã làm)'
         required: false
       gui:
         description: 'Gửi video về Telegram'
@@ -39,7 +38,6 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       GITHUB_TOKEN: ${{ github.token }}   # để đưa video lên mục Releases lấy link tải
-      LICH: ${{ github.event.schedule }}
       BAN_NHAP: ${{ inputs.ban }}
       GUI: ${{ inputs.gui }}
     steps:
@@ -54,14 +52,14 @@ jobs:
           fc-match "Liberation Sans:bold" | grep -qi liberation || sudo apt-get install -y -q fonts-liberation
       - name: Làm bản tin
         run: |
-          # Chạy theo lịch: tool tự chọn bản tin sắp đến giờ đăng, và bỏ qua nếu bản đó đã làm.
-          # Chạy tay: làm bản tin được chỉ định (hoặc theo giờ hiện tại), kể cả khi đã làm rồi.
+          # Có điền số bản tin (chạy tay): làm bản đó, kể cả khi đã làm rồi.
+          # Không điền (lịch GitHub hoặc dịch vụ hẹn giờ bên ngoài): tool tự chọn bản tin sắp đến
+          # giờ đăng, và bỏ qua nếu bản đó đã làm.
           tham_so=()
-          if [ -n "$LICH" ]; then
-            tham_so+=(--bo-qua-neu-da-lam)
-          else
-            case "$BAN_NHAP" in 1|2|3|4) tham_so+=(--ban "$BAN_NHAP") ;; esac
-          fi
+          case "$BAN_NHAP" in
+            1|2|3|4) tham_so+=(--ban "$BAN_NHAP") ;;
+            *) tham_so+=(--bo-qua-neu-da-lam) ;;
+          esac
           [ "$GUI" = "false" ] && tham_so+=(--khong-gui)
           python -u chay.py tu-dong "${tham_so[@]}"
       - name: Lưu sổ tin đã dùng
