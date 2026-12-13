@@ -14,7 +14,7 @@ không gửi; muốn gửi thì đặt `GUI_THUMBNAIL = True`). Video thành ph�
 ## Lịch chạy tự động trên GitHub
 
 File `.github/workflows/ban-tin.yml` chạy lệnh `tu-dong` hai lần cho mỗi bản tin: lần chính trước giờ đăng
-80 phút (6:40, 10:40, 14:40, 18:40 giờ Việt Nam) và lần dự phòng trước 50 phút, vì lịch của GitHub hay trễ
+140 phút (5:40, 9:40, 13:40, 17:40 giờ Việt Nam) và lần dự phòng trước 80 phút, vì lịch của GitHub hay trễ
 và có khi bỏ hẳn một lần chạy. Lần chạy sau thấy bản tin đã làm thì tự bỏ qua. Cần bốn secret trong Settings → Secrets and variables → Actions:
 `OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
 báo về Telegram. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
@@ -54,7 +54,7 @@ Xem danh sách tin ứng viên cho bản tin hiện tại. Không cần khóa AP
 .venv/bin/python chay.py kich-ban
 ```
 
-Chọn tin và viết kịch bản cho bản tin đang đến lượt (tính cả bản sắp đăng trong 90 phút tới).
+Chọn tin và viết kịch bản cho bản tin đang đến lượt (tính cả bản sắp đăng trong 150 phút tới).
 Thêm `--ban 2` để chỉ định bản tin số 2 trong ngày (bản tin trưa).
 Kết quả nằm ở `ket-qua/<ngày>/ban-<số>/`:
 

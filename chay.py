@@ -37,8 +37,8 @@ def nap_env():
 
 
 def ban_theo_gio(bay_gio):
-    """Bản tin đang đến lượt làm: bản có giờ đăng gần nhất, tính cả bản sắp đăng trong 90 phút tới."""
-    phut = bay_gio.hour * 60 + bay_gio.minute + 90
+    """Bản tin đang đến lượt làm: bản có giờ đăng gần nhất, tính cả bản sắp đăng trong 150 phút tới."""
+    phut = bay_gio.hour * 60 + bay_gio.minute + 150
     da_den = [i for i, gio in enumerate(ch.GIO_BAN_TIN, 1) if phut >= gio * 60]
     return da_den[-1] if da_den else 1
 
