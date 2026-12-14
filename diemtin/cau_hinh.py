@@ -6,6 +6,7 @@ from pathlib import Path
 GOC = Path(__file__).resolve().parent.parent
 THU_MUC_KET_QUA = GOC / "ket-qua"
 SO_TIN = GOC / "du-lieu" / "da-dung.json"
+SO_XONG = GOC / "du-lieu" / "da-xong.json"   # các bản tin đã làm xong và gửi đi
 # Video thành phẩm (mp4) được chép ra đây để tiện đăng.
 THU_MUC_VIDEO = Path.home() / "Desktop" / "video_hang_ngay"
 

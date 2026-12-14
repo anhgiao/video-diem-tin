@@ -47,6 +47,22 @@ def ghi_so(so, ma_ban_tin, cac_id):
     ch.SO_TIN.write_text(json.dumps(so, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def da_xong(ma_ban_tin):
+    """Bản tin này đã làm xong và gửi đi chưa."""
+    if not ch.SO_XONG.exists():
+        return False
+    return ma_ban_tin in json.loads(ch.SO_XONG.read_text(encoding="utf-8"))
+
+
+def ghi_xong(ma_ban_tin):
+    """Ghi nhận bản tin đã làm xong và gửi đi. Chỉ giữ 60 bản gần nhất."""
+    cac_ban = json.loads(ch.SO_XONG.read_text(encoding="utf-8")) if ch.SO_XONG.exists() else []
+    if ma_ban_tin not in cac_ban:
+        cac_ban.append(ma_ban_tin)
+    ch.SO_XONG.parent.mkdir(parents=True, exist_ok=True)
+    ch.SO_XONG.write_text(json.dumps(cac_ban[-60:], ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def ung_vien(tin, so, ma_ban_tin, bay_gio=None):
     """Chọn danh sách tin đưa cho mô hình xét.
 

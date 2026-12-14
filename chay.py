@@ -374,12 +374,12 @@ def lenh_tu_dong(tham_so):
     thu_muc = ch.THU_MUC_KET_QUA / ngay / ("ban-%d" % so_ban)
     ten = "%s ngày %s" % (ten_ban_tin(so_ban), bay_gio.strftime("%d/%m/%Y"))
     print("===== %s — bắt đầu lúc %s =====" % (ten, bay_gio.strftime("%H:%M")), flush=True)
-    if tham_so.bo_qua_neu_da_lam:
-        # Lịch có lần chạy chính và lần chạy dự phòng; bản tin đã ghi sổ thì lần sau không làm lại.
-        ma = "%s/ban-%d" % (ngay, so_ban)
-        if any(ma in cac_ban for cac_ban in lay_tin.doc_so().values()):
-            print("Bản tin này đã được làm rồi, bỏ qua.")
-            return
+    ma = "%s/ban-%d" % (ngay, so_ban)
+    if tham_so.bo_qua_neu_da_lam and lay_tin.da_xong(ma):
+        # Lần chạy dự phòng chỉ làm khi lần chạy trước chưa gửi được video: bản tin chỉ được ghi là
+        # đã xong sau khi video đã gửi về Telegram, nên lần trước hỏng giữa chừng thì lần này làm lại.
+        print("Bản tin này đã làm xong và gửi đi rồi, bỏ qua.")
+        return
     viec = argparse.Namespace(ban=so_ban, ngay=ngay, thu=None, chi=None)
     # Bước nào đã có kết quả thì dùng lại, để chạy lại sau lỗi không phải làm từ đầu.
     buoc = [
@@ -404,6 +404,7 @@ def lenh_tu_dong(tham_so):
             print("Chưa có TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID trong .env: không gửi được Telegram.")
         else:
             gui_telegram(thu_muc)
+            lay_tin.ghi_xong(ma)
     except (SystemExit, Exception) as loi:
         if isinstance(loi, SystemExit) and loi.code in (0, None):
             raise

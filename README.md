@@ -17,7 +17,9 @@ File `.github/workflows/ban-tin.yml` chạy lệnh `tu-dong`. Lịch hẹn của
 khi bỏ hẳn một lần chạy, nên lần chạy chính do cron-job.org gọi vào lúc 7:30, 11:30, 15:30, 19:30 giờ Việt
 Nam: gửi `POST https://api.github.com/repos/<chủ kho>/<kho>/actions/workflows/ban-tin.yml/dispatches` với
 nội dung `{"ref":"main"}` và một mã truy cập GitHub chỉ có quyền Actions (đọc và ghi) trên kho này. Lịch của
-GitHub (6:40, 10:40, 14:40, 18:40) chỉ là dự phòng. Lần chạy sau thấy bản tin đã làm thì tự bỏ qua. Cần bốn secret trong Settings → Secrets and variables → Actions:
+GitHub (6:40, 10:40, 14:40, 18:40) chỉ là dự phòng. Bản tin chỉ được ghi là đã xong
+(`du-lieu/da-xong.json`) sau khi video đã gửi về Telegram; lần chạy sau thấy vậy thì tự bỏ qua, còn nếu lần
+trước hỏng giữa chừng thì lần sau làm lại. Cần bốn secret trong Settings → Secrets and variables → Actions:
 `OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
 báo về Telegram. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
 `diemtin/cau_hinh.py` nếu muốn đưa file lên mục Releases của kho và nhận link tải thay vì nhận video. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng

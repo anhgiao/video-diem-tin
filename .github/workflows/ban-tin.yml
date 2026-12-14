@@ -71,6 +71,7 @@ jobs:
         run: |
           [ -f du-lieu/da-dung.json ] || exit 0
           git add -f du-lieu/da-dung.json
+          if [ -f du-lieu/da-xong.json ]; then git add -f du-lieu/da-xong.json; fi
           git diff --cached --quiet && exit 0
           git -c user.name="ban-tin-bot" -c user.email="ban-tin-bot@users.noreply.github.com" \
               commit -q -m "Ghi sổ tin đã dùng"
