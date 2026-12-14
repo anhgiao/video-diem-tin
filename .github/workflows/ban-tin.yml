@@ -41,7 +41,11 @@ jobs:
       BAN_NHAP: ${{ inputs.ban }}
       GUI: ${{ inputs.gui }}
     steps:
+      # Luôn lấy bản mới nhất của nhánh main, không lấy bản tại lúc được gọi: một lần chạy phải xếp
+      # hàng sau lần chạy khác cần thấy sổ mà lần trước vừa ghi, để biết bản tin đã làm và bỏ qua.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
