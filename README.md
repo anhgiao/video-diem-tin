@@ -21,7 +21,8 @@ GitHub (6:40, 10:40, 14:40, 18:40) chỉ là dự phòng. Bản tin chỉ đư�
 (`du-lieu/da-xong.json`) sau khi video đã gửi về Telegram; lần chạy sau thấy vậy thì tự bỏ qua, còn nếu lần
 trước hỏng giữa chừng thì lần sau làm lại. Cần bốn secret trong Settings → Secrets and variables → Actions:
 `OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
-báo về Telegram. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
+báo về Telegram một lần rồi tự làm lại (`--thu-lai`): tiếp từ bước bị hỏng, nghỉ 2, 5, 10, 15, 20, 30 phút
+giữa các lần (`NGHI_THU_LAI_PHUT` trong `diemtin/cau_hinh.py`); hết lượt mà vẫn lỗi thì báo lần nữa. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
 `diemtin/cau_hinh.py` nếu muốn đưa file lên mục Releases của kho và nhận link tải thay vì nhận video. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng
 (`du-lieu/da-dung.json`) được quy trình tự lưu vào kho sau mỗi lần chạy.
 

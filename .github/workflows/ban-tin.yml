@@ -31,7 +31,7 @@ concurrency:
 jobs:
   ban-tin:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 150   # đủ cho các lần tự thử lại khi lỗi (khoảng một tiếng rưỡi)
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
@@ -65,7 +65,8 @@ jobs:
             *) tham_so+=(--bo-qua-neu-da-lam) ;;
           esac
           [ "$GUI" = "false" ] && tham_so+=(--khong-gui)
-          python -u chay.py tu-dong "${tham_so[@]}"
+          # Lỗi thì tool tự làm lại nhiều lần (--thu-lai), nghỉ dài dần, tiếp từ bước bị hỏng.
+          python -u chay.py tu-dong --thu-lai "${tham_so[@]}"
       - name: Lưu sổ tin đã dùng
         if: always()
         run: |

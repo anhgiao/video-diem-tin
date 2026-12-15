@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import datetime
 
 from diemtin import cau_hinh as ch
@@ -389,8 +390,8 @@ def lenh_tu_dong(tham_so):
         ("video", lenh_video, ["video-%s.mp4" % l for l in ch.CAC_LOAI]
          + ["thumbnail-%s.jpg" % l for l in ch.CAC_LOAI]),
     ]
-    dang_lam = ""
-    try:
+    def lam():
+        nonlocal dang_lam
         for dang_lam, ham, tep in buoc:
             if not tham_so.lam_lai and all((thu_muc / t).exists() for t in tep):
                 print("Đã có %s, dùng lại." % dang_lam, flush=True)
@@ -405,18 +406,45 @@ def lenh_tu_dong(tham_so):
         else:
             gui_telegram(thu_muc)
             lay_tin.ghi_xong(ma)
-    except (SystemExit, Exception) as loi:
-        if isinstance(loi, SystemExit) and loi.code in (0, None):
-            raise
-        chu = "⚠️ %s: lỗi ở bước %s.\n%s" % (ten, dang_lam, str(loi.code if isinstance(loi, SystemExit)
-                                                                else "%s: %s" % (type(loi).__name__, loi))[:600])
+
+    def bao_telegram(chu):
         print(chu, flush=True)
         if telegram.co_khoa() and not tham_so.khong_gui:
             try:
                 telegram.gui_tin(chu)
             except RuntimeError as loi_gui:
                 print("Không báo được lỗi qua Telegram: %s" % loi_gui)
-        sys.exit(1)
+
+    # Lỗi thì tự làm lại sau mỗi quãng nghỉ dài dần; bước đã xong được dùng lại nên lần sau làm tiếp
+    # từ bước hỏng. Chỉ báo Telegram ở lần lỗi đầu và khi đã hết lượt, để không nhắn dồn dập.
+    nghi = list(ch.NGHI_THU_LAI_PHUT) if tham_so.thu_lai else []
+    dang_lam, lan = "", 0
+    while True:
+        lan += 1
+        try:
+            lam()
+            break
+        except (SystemExit, Exception) as loi:
+            if isinstance(loi, SystemExit) and loi.code in (0, None):
+                raise
+            tham_so.lam_lai = False  # lần thử lại chỉ làm tiếp, không xóa những bước đã xong
+            ly_do = str(loi.code if isinstance(loi, SystemExit)
+                        else "%s: %s" % (type(loi).__name__, loi))[:600]
+            if not nghi:
+                bao_telegram("⚠️ %s: lỗi ở bước %s%s.\n%s" % (
+                    ten, dang_lam, ", đã thử %d lần vẫn chưa được" % lan if lan > 1 else "", ly_do))
+                sys.exit(1)
+            cho = nghi.pop(0)
+            chu = "⚠️ %s: lỗi ở bước %s (lần %d). Tự thử lại sau %d phút.\n%s" % (
+                ten, dang_lam, lan, cho, ly_do)
+            if lan == 1:
+                bao_telegram(chu + "\nTool sẽ tự thử thêm %d lần trong khoảng %d phút tới." % (
+                    len(nghi) + 1, cho + sum(nghi)))
+            else:
+                print(chu, flush=True)
+            time.sleep(cho * 60)
+    if lan > 1:
+        print("Thành công ở lần thử thứ %d." % lan, flush=True)
     xong = datetime.now(ch.GIO_VN)
     print("===== Xong lúc %s, mất %d phút =====" % (
         xong.strftime("%H:%M"), (xong - bay_gio).total_seconds() // 60), flush=True)
@@ -456,6 +484,8 @@ def main():
                     help="số bản tin trong ngày (mặc định: theo giờ hiện tại)")
     td.add_argument("--khong-gui", action="store_true", help="không gửi Telegram")
     td.add_argument("--lam-lai", action="store_true", help="làm lại từ đầu, không dùng kết quả đã có")
+    td.add_argument("--thu-lai", action="store_true",
+                    help="lỗi thì tự làm lại nhiều lần, nghỉ dài dần giữa các lần")
     td.add_argument("--bo-qua-neu-da-lam", action="store_true",
                     help="không làm gì nếu sổ tin cho thấy bản tin này đã được làm (dùng cho lịch dự phòng)")
     tham_so = phan_tich.parse_args()
