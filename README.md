@@ -20,7 +20,7 @@ nội dung `{"ref":"main"}` và một mã truy cập GitHub chỉ có quyền Ac
 GitHub (6:40, 10:40, 14:40, 18:40) chỉ là dự phòng. Bản tin chỉ được ghi là đã xong
 (`du-lieu/da-xong.json`) sau khi video đã gửi về Telegram; lần chạy sau thấy vậy thì tự bỏ qua, còn nếu lần
 trước hỏng giữa chừng thì lần sau làm lại. Cần bốn secret trong Settings → Secrets and variables → Actions:
-`OPENAI_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
+`MILKY_API_KEY`, `PIXABAY_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. Tool lỗi ở bước nào thì
 báo về Telegram một lần rồi tự làm lại (`--thu-lai`): tiếp từ bước bị hỏng, nghỉ 2, 5, 10, 15, 20, 30 phút
 giữa các lần (`NGHI_THU_LAI_PHUT` trong `diemtin/cau_hinh.py`); hết lượt mà vẫn lỗi thì báo lần nữa. Video được gửi thẳng trong Telegram. Đặt `GIAO_BANG_LINK = True` trong
 `diemtin/cau_hinh.py` nếu muốn đưa file lên mục Releases của kho và nhận link tải thay vì nhận video. Trong tab Actions có nút Run workflow để chạy tay một bản. Sổ tin đã dùng
@@ -38,8 +38,10 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Tạo file `.env` (chép từ `.env.example`) và điền khóa OpenAI API lấy ở
-https://platform.openai.com/api-keys. Gói ChatGPT Plus không kèm khóa API; API nạp tiền riêng. File `.env` không được đưa lên git.
+Tạo file `.env` (chép từ `.env.example`) và điền `MILKY_API_KEY` (khóa dạng `mk-…` của cổng Milky, cách
+gọi xem `AI_INTEGRATION_GUIDE.md`). Tool chọn tin, viết kịch bản và lọc hình qua Milky với mô hình `neon-4`;
+đổi bằng `MILKY_MODEL`. Nếu điền thêm `OPENAI_API_KEY` (lấy ở https://platform.openai.com/api-keys) thì khi
+Milky lỗi tool gọi thẳng OpenAI thay; không có khóa Milky thì tool chỉ dùng OpenAI. File `.env` không được đưa lên git.
 
 ## Cách dùng
 

@@ -100,8 +100,31 @@ SO_LAN_DUNG_TOI_DA = 2  # một tin xuất hiện tối đa ở 2 bản tin
 SO_BAI_MOI_TIN = 3      # số bài gốc tối đa đọc cho một tin
 
 MODEL_MAC_DINH = "gpt-5.4"
+# Milky API (cổng gọi mô hình theo kiểu OpenAI, xem AI_INTEGRATION_GUIDE.md): có MILKY_API_KEY thì tool
+# gọi qua đây; Milky lỗi mà còn OPENAI_API_KEY thì gọi thẳng OpenAI thay.
+MILKY_DIA_CHI = "https://milkyagents-production.up.railway.app"
+MILKY_MODEL_MAC_DINH = "neon-4"
+
+
+def dung_milky():
+    return bool(os.environ.get("MILKY_API_KEY"))
+
+
+def co_khoa_ai():
+    """Có khóa để gọi mô hình (Milky hoặc OpenAI) hay không."""
+    return dung_milky() or bool(os.environ.get("OPENAI_API_KEY"))
+
+
+def ten_ai():
+    return "Milky" if dung_milky() else "ChatGPT"
+
+
+def milky_dia_chi():
+    return (os.environ.get("MILKY_BASE_URL") or MILKY_DIA_CHI).rstrip("/") + "/v1"
 
 
 def model():
-    """Mô hình OpenAI dùng để chọn tin và viết kịch bản; đổi bằng OPENAI_MODEL trong .env."""
+    """Mô hình chọn tin và viết kịch bản; đổi bằng MILKY_MODEL (tên bí danh của Milky) hoặc OPENAI_MODEL."""
+    if dung_milky():
+        return os.environ.get("MILKY_MODEL") or MILKY_MODEL_MAC_DINH
     return os.environ.get("OPENAI_MODEL") or MODEL_MAC_DINH

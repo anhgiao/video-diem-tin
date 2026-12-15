@@ -5,7 +5,8 @@
 # chỉ là dự phòng. Lần nào chạy sau mà thấy bản tin đã làm rồi thì tự bỏ qua.
 #
 # Cần bốn secret trong Settings → Secrets and variables → Actions:
-#   OPENAI_API_KEY, PIXABAY_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+#   MILKY_API_KEY, PIXABAY_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+# OPENAI_API_KEY không bắt buộc: có thì dùng thay khi Milky API lỗi.
 name: Làm bản tin video
 
 on:
@@ -33,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150   # đủ cho các lần tự thử lại khi lỗi (khoảng một tiếng rưỡi)
     env:
+      MILKY_API_KEY: ${{ secrets.MILKY_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

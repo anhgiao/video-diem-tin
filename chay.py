@@ -113,8 +113,8 @@ def lenh_kich_ban(tham_so):
         sys.exit("Không có tin nào để làm bản tin.")
 
     nap_env()
-    if not os.environ.get("OPENAI_API_KEY"):
-        sys.exit("Chưa có khóa OpenAI API. Chép .env.example thành .env rồi điền khóa vào.")
+    if not ch.co_khoa_ai():
+        sys.exit("Chưa có khóa Milky API hay OpenAI API. Chép .env.example thành .env rồi điền khóa vào.")
     try:
         import openai
         from diemtin import kich_ban
@@ -122,7 +122,7 @@ def lenh_kich_ban(tham_so):
         sys.exit("Chưa cài thư viện openai. Xem README.md, mục Cài đặt.")
 
     try:
-        print("ChatGPT (%s) đang chọn tin…" % ch.model())
+        print("%s (%s) đang chọn tin…" % (ch.ten_ai(), ch.model()))
         da_chon = kich_ban.chon_tin(ung_vien, tong_hop)
         if not da_chon:
             sys.exit("Mô hình không chọn được tin nào đáng đưa.")
@@ -136,22 +136,22 @@ def lenh_kich_ban(tham_so):
                 m["noi_dung"], loi = doc_bai.doc_bai(m["link"])
                 if loi:
                     print("  ! Không đọc được, dùng tóm tắt thay: %s (%s)" % (m["link"], loi))
-        print("ChatGPT đang viết kịch bản…")
+        print("%s đang viết kịch bản…" % ch.ten_ai())
         ten = ten_ban_tin(so_ban)
         hai_ban = kich_ban.viet_kich_ban(
             da_chon, "Đây là %s, %s. Trong lời chào mở đầu, gọi đúng tên là \"%s\" và nói ngày." % (
                 ten.lower(), ngay_chu(bay_gio).lower(), ten.lower()), cac_loai=tuple(ch.CAC_LOAI))
     except openai.AuthenticationError:
-        sys.exit("Khóa OpenAI API không hợp lệ. Xem README.md, mục Cài đặt.")
+        sys.exit("Khóa %s API không hợp lệ. Xem README.md, mục Cài đặt." % ch.ten_ai())
     except openai.NotFoundError:
-        sys.exit("Tài khoản không dùng được mô hình %s. Đặt OPENAI_MODEL trong .env "
-                 "thành một mô hình tài khoản có quyền dùng." % ch.model())
+        sys.exit("Không dùng được mô hình %s. Đặt MILKY_MODEL hoặc OPENAI_MODEL trong .env "
+                 "thành một mô hình dùng được." % ch.model())
     except openai.RateLimitError:
-        sys.exit("OpenAI API báo quá giới hạn lượt gọi hoặc tài khoản hết số dư.")
+        sys.exit("%s API báo quá giới hạn lượt gọi hoặc tài khoản hết số dư." % ch.ten_ai())
     except openai.APIStatusError as loi:
-        sys.exit("OpenAI API báo lỗi %s: %s" % (loi.status_code, loi.message))
+        sys.exit("%s API báo lỗi %s: %s" % (ch.ten_ai(), loi.status_code, loi.message))
     except openai.APIConnectionError:
-        sys.exit("Không kết nối được tới OpenAI API. Kiểm tra mạng rồi chạy lại.")
+        sys.exit("Không kết nối được tới %s API. Kiểm tra mạng rồi chạy lại." % ch.ten_ai())
     except RuntimeError as loi:
         sys.exit(str(loi))
 
@@ -269,8 +269,8 @@ def lenh_chuyen_de(tham_so):
     buoc = ["kich-ban", "giong-doc", "hinh", "video"]
     buoc = buoc[buoc.index(tham_so.tu):buoc.index(tham_so.den) + 1]
     nap_env()
-    if not os.environ.get("OPENAI_API_KEY"):
-        sys.exit("Chưa có khóa OpenAI API. Chép .env.example thành .env rồi điền khóa vào.")
+    if not ch.co_khoa_ai():
+        sys.exit("Chưa có khóa Milky API hay OpenAI API. Chép .env.example thành .env rồi điền khóa vào.")
     import openai
     from diemtin import dung_video, giong_doc, hinh, kich_ban
 
@@ -286,7 +286,7 @@ def lenh_chuyen_de(tham_so):
                 return
             if not tin:
                 sys.exit("Không có bài nào để làm bản tin.")
-            print("ChatGPT (%s) đang chọn tin…" % ch.model())
+            print("%s (%s) đang chọn tin…" % (ch.ten_ai(), ch.model()))
             da_chon = kich_ban.chon_tin(tin, tong_hop=True, boi_canh=cd["mo_ta"])
             if not da_chon:
                 sys.exit("Mô hình không chọn được tin nào đáng đưa.")
@@ -294,7 +294,7 @@ def lenh_chuyen_de(tham_so):
                 print("  • %s (%d bài)" % (t["ten"], len(t["bai"])))
             print("Đang đọc bài gốc…")
             chuyen_de.doc_bai_goc(da_chon)
-            print("ChatGPT đang viết kịch bản…")
+            print("%s đang viết kịch bản…" % ch.ten_ai())
             ban = kich_ban.viet_kich_ban(da_chon, bay_gio.strftime("Bản tin ngày %d/%m/%Y."), cac_loai=("doc",),
                                          boi_canh=cd["mo_ta"])
             luu_kich_ban(thu_muc, "%s/%s" % (ngay, tham_so.ten), da_chon, ban,
@@ -316,9 +316,9 @@ def lenh_chuyen_de(tham_so):
             tep = dung_video.dung(thu_muc, "doc", phu_de=not tham_so.khong_phu_de)
             print("  Đã chép ra: %s" % dung_video.chep_ra(thu_muc, "doc", tep))
     except openai.APIStatusError as loi:
-        sys.exit("OpenAI API báo lỗi %s: %s" % (loi.status_code, loi.message))
+        sys.exit("%s API báo lỗi %s: %s" % (ch.ten_ai(), loi.status_code, loi.message))
     except openai.APIConnectionError:
-        sys.exit("Không kết nối được tới OpenAI API. Kiểm tra mạng rồi chạy lại.")
+        sys.exit("Không kết nối được tới %s API. Kiểm tra mạng rồi chạy lại." % ch.ten_ai())
     except RuntimeError as loi:
         sys.exit(str(loi))
 

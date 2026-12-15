@@ -211,11 +211,11 @@ def tim(thu_muc_ban_tin, bao=print):
     bao("  Tìm được %d hình ứng viên từ các kho." % sum(len(k[3]) for k in kho_hinh))
 
     # Bước 2: lọc theo mô tả, để không dùng nhầm ảnh của sự kiện hay nhân vật khác.
-    if os.environ.get("OPENAI_API_KEY"):
-        bao("  ChatGPT đang lọc hình theo mô tả…")
+    if ch.co_khoa_ai():
+        bao("  %s đang lọc hình theo mô tả…" % ch.ten_ai())
         da_loc = loc(kho_hinh)
     else:
-        bao("  ! Không có khóa OpenAI nên không lọc được hình; cần tự xem lại trước khi dùng.")
+        bao("  ! Không có khóa Milky hay OpenAI nên không lọc được hình; cần tự xem lại trước khi dùng.")
         da_loc = {k[0]: k[3] for k in kho_hinh}
 
     # Bước 3: tải ảnh bài gốc và các hình đã qua lọc.

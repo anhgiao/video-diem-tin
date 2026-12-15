@@ -1,5 +1,7 @@
-"""Nhờ ChatGPT (OpenAI API) chọn tin và viết hai kịch bản đọc (bản dọc 3 phút, bản ngang 5 phút)."""
+"""Nhờ mô hình (qua Milky API hoặc OpenAI API) chọn tin và viết hai kịch bản đọc (bản dọc 3 phút, bản ngang 5 phút)."""
 import json
+import os
+import re
 
 import openai
 
@@ -19,21 +21,38 @@ def hoi(he_thong, tin_nhan, luoc_do, co_gang=None):
     tham_so = {}
     if co_gang:
         tham_so["reasoning_effort"] = co_gang
-    khach = openai.OpenAI()
-    tra_loi = khach.chat.completions.create(
-        model=ch.model(),
+    yeu_cau = dict(
         messages=[{"role": "system", "content": he_thong}] + tin_nhan,
         # strict: câu trả lời luôn là JSON đúng lược đồ.
         response_format={"type": "json_schema",
                          "json_schema": {"name": "ket_qua", "strict": True, "schema": luoc_do}},
         **tham_so
     )
+    if ch.dung_milky():
+        # Milky tự đổi nhà cung cấp khi lỗi; thời gian chờ 310 giây theo hướng dẫn của Milky.
+        khach = openai.OpenAI(base_url=ch.milky_dia_chi(), api_key=os.environ["MILKY_API_KEY"],
+                              timeout=310, max_retries=2)
+        try:
+            tra_loi = khach.chat.completions.create(model=ch.model(), **yeu_cau)
+        except openai.APIError as loi:
+            if not os.environ.get("OPENAI_API_KEY"):
+                raise
+            print("  ! Milky API lỗi (%s: %s), gọi thẳng OpenAI thay." % (
+                type(loi).__name__, str(loi)[:200]), flush=True)
+            tra_loi = openai.OpenAI().chat.completions.create(
+                model=os.environ.get("OPENAI_MODEL") or ch.MODEL_MAC_DINH, **yeu_cau)
+    else:
+        tra_loi = openai.OpenAI().chat.completions.create(model=ch.model(), **yeu_cau)
     lua_chon = tra_loi.choices[0]
-    if lua_chon.message.refusal:
+    if getattr(lua_chon.message, "refusal", None):
         raise RuntimeError("Mô hình từ chối yêu cầu này: " + lua_chon.message.refusal)
     if lua_chon.finish_reason == "length":
         raise RuntimeError("Câu trả lời bị cắt vì quá dài.")
-    chu = lua_chon.message.content
+    chu = (lua_chon.message.content or "").strip()
+    if not chu:
+        raise RuntimeError("Mô hình trả về câu trả lời rỗng.")
+    # Có mô hình bọc JSON trong hàng rào ```json … ```; gỡ ra trước khi đọc.
+    chu = re.sub(r"^```(?:json)?\s*|\s*```$", "", chu)
     return json.loads(chu), chu
 
 
