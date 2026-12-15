@@ -103,7 +103,7 @@ MODEL_MAC_DINH = "gpt-5.4"
 # Milky API (cổng gọi mô hình theo kiểu OpenAI, xem AI_INTEGRATION_GUIDE.md): có MILKY_API_KEY thì tool
 # gọi qua đây; Milky lỗi mà còn OPENAI_API_KEY thì gọi thẳng OpenAI thay.
 MILKY_DIA_CHI = "https://milkyagents-production.up.railway.app"
-MILKY_MODEL_MAC_DINH = "neon-4"
+MILKY_MODEL_MAC_DINH = "flash-3.8"   # Gemini 3.8 Flash
 
 
 def dung_milky():

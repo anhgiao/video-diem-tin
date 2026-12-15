@@ -39,7 +39,7 @@ python3 -m venv .venv
 ```
 
 Tạo file `.env` (chép từ `.env.example`) và điền `MILKY_API_KEY` (khóa dạng `mk-…` của cổng Milky, cách
-gọi xem `AI_INTEGRATION_GUIDE.md`). Tool chọn tin, viết kịch bản và lọc hình qua Milky với mô hình `neon-4`;
+gọi xem `AI_INTEGRATION_GUIDE.md`). Tool chọn tin, viết kịch bản và lọc hình qua Milky với mô hình `flash-3.8`;
 đổi bằng `MILKY_MODEL`. Nếu điền thêm `OPENAI_API_KEY` (lấy ở https://platform.openai.com/api-keys) thì khi
 Milky lỗi tool gọi thẳng OpenAI thay; không có khóa Milky thì tool chỉ dùng OpenAI. File `.env` không được đưa lên git.
 
