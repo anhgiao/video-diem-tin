@@ -56,6 +56,17 @@ def hoi(he_thong, tin_nhan, luoc_do, co_gang=None):
     return json.loads(chu), chu
 
 
+def chuan_hashtag(ds):
+    """Hashtag nào cũng viết liền và có dấu # ở đầu: có mô hình trả về thiếu dấu # hoặc để khoảng trắng."""
+    ket_qua = []
+    for h in ds:
+        for tu in re.split(r"[,;]|\s+(?=#)", h):  # một mục có thể chứa nhiều hashtag
+            tu = re.sub(r"[\s#]+", "", tu)
+            if tu and "#" + tu not in ket_qua:
+                ket_qua.append("#" + tu)
+    return ket_qua
+
+
 # ---------- Bước 1: chọn tin ----------
 
 HE_THONG_CHON = """Bạn là biên tập viên của một kênh video điểm tin tiếng Việt, khán giả là người Việt \
@@ -175,7 +186,8 @@ _BAN = {
         },
         "ket": {"type": "string"},
         "mo_ta": {"type": "string", "description": "Đoạn mô tả ngắn khi đăng video"},
-        "hashtag": {"type": "array", "items": {"type": "string"}},
+        "hashtag": {"type": "array", "items": {"type": "string"},
+                    "description": "Mỗi hashtag viết liền, bắt đầu bằng dấu #, ví dụ #tinnhanh"},
         "thieu_tu_lieu": {"type": "boolean"},
     },
     "required": ["tieu_de_video", "mo_dau", "cac_tin", "ket", "mo_ta", "hashtag", "thieu_tu_lieu"],
@@ -231,4 +243,6 @@ def viet_kich_ban(tin, ngay_gio, cac_loai=("doc", "ngang"), boi_canh=""):
              "đủ mọi bản. Bản nào đã đạt thì giữ nguyên."},
         ]
         kich_ban, _ = hoi(he_thong, hoi_thoai, luoc_do, co_gang="high")
+    for loai in cac_loai:
+        kich_ban[loai]["hashtag"] = chuan_hashtag(kich_ban[loai]["hashtag"])
     return kich_ban
