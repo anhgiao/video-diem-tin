@@ -219,7 +219,7 @@ def tim(thu_muc_ban_tin, bao=print):
         da_loc = {k[0]: k[3] for k in kho_hinh}
 
     # Bước 3: tải ảnh bài gốc và các hình đã qua lọc.
-    ket_qua = []
+    ket_qua, bi_chan = [], set()
     for so_tin, ten, _, ung_vien in kho_hinh:
         thu_muc = thu_muc_ban_tin / "hinh" / ("tin-%d" % so_tin)
         thu_muc.mkdir(parents=True, exist_ok=True)
@@ -229,10 +229,17 @@ def tim(thu_muc_ban_tin, bao=print):
         for muc in bai_goc[so_tin] + da_loc[so_tin]:
             if len(tep) >= ch.HINH_MOI_TIN:
                 break
+            if muc["nguon"] in bi_chan:
+                continue
             try:
                 muc["tep"] = _luu(muc, thu_muc, "%02d" % (len(tep) + 1))
             except Exception as loi:
                 bao("  ! Không tải được %s (%s)" % (muc["url"][:70], loi))
+                if isinstance(loi, urllib.error.HTTPError) and loi.code == 429:
+                    # Đã chờ 60 giây và thử lại mà kho vẫn từ chối: bỏ kho này cho phần còn lại, vì mỗi
+                    # hình thử tiếp lại mất thêm một phút và làm bản tin trễ giờ đăng.
+                    bi_chan.add(muc["nguon"])
+                    bao("  ! Kho %s đang giới hạn lượt tải, bỏ qua các hình còn lại của kho này." % muc["nguon"])
                 continue
             del muc["url"]
             tep.append(muc)
