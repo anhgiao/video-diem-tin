@@ -267,7 +267,10 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
     _ff(vao + ["-filter_complex", chuoi, "-map", "[v]", "-map", "1:a",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20"]
         + tran_bit
-        + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
+        # Giọng đọc gốc là một kênh 24 kHz; tiếng kiểu đó có điện thoại không phát được trong Telegram,
+        # nên đổi sang dạng phổ thông nhất: AAC-LC hai kênh 48 kHz.
+        + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-profile:a", "aac_low", "-ar", "48000", "-ac", "2",
+           "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
         + (["-t", str(gioi_han)] if gioi_han else []) + [str(ra)], tam)
     shutil.rmtree(str(tam))
     return ra
