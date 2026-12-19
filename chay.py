@@ -38,10 +38,11 @@ def nap_env():
 
 
 def ban_theo_gio(bay_gio):
-    """Bản tin đang đến lượt làm: bản có giờ đăng gần nhất, tính cả bản sắp đăng trong 150 phút tới."""
-    phut = bay_gio.hour * 60 + bay_gio.minute + 150
+    """Bản tin đang đến lượt làm: bản có giờ đăng gần nhất, tính cả bản sắp đăng trong ít phút tới
+    (ch.PHUT_LAM_TRUOC). Trả về None khi chưa đến lượt bản nào trong ngày (quá sớm so với bản sáng)."""
+    phut = bay_gio.hour * 60 + bay_gio.minute + ch.PHUT_LAM_TRUOC
     da_den = [i for i, gio in enumerate(ch.GIO_BAN_TIN, 1) if phut >= gio * 60]
-    return da_den[-1] if da_den else 1
+    return da_den[-1] if da_den else None
 
 
 def ten_ban_tin(so_ban):
@@ -93,7 +94,7 @@ def viet_md(ban, loai, tin, tieu_de_trang):
 
 def lenh_kich_ban(tham_so):
     bay_gio = datetime.now(ch.GIO_VN)
-    so_ban = tham_so.ban or ban_theo_gio(bay_gio)
+    so_ban = tham_so.ban or ban_theo_gio(bay_gio) or 1
     ngay = bay_gio.strftime("%Y-%m-%d")
     ma_ban_tin = "%s/ban-%d" % (ngay, so_ban)
     tong_hop = so_ban == len(ch.GIO_BAN_TIN)
@@ -371,6 +372,10 @@ def lenh_tu_dong(tham_so):
     nap_env()
     bay_gio = datetime.now(ch.GIO_VN)
     so_ban = tham_so.ban or ban_theo_gio(bay_gio)
+    if not so_ban:
+        # Lần chạy dự phòng của GitHub có khi trễ sang sau nửa đêm: không làm bản tin sáng từ lúc đó.
+        print("Chưa đến giờ làm bản tin nào (%s), bỏ qua." % bay_gio.strftime("%H:%M"))
+        return
     ngay = bay_gio.strftime("%Y-%m-%d")
     thu_muc = ch.THU_MUC_KET_QUA / ngay / ("ban-%d" % so_ban)
     ten = "%s ngày %s" % (ten_ban_tin(so_ban), bay_gio.strftime("%d/%m/%Y"))

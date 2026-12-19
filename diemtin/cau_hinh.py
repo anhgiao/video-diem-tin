@@ -58,6 +58,9 @@ for _cd in CHUYEN_DE.values():
 GIO_VN = timezone(timedelta(hours=7))
 # Giờ đăng (giờ Việt Nam) của 4 bản tin mỗi ngày. Bản cuối là bản tổng hợp trong ngày.
 GIO_BAN_TIN = [8, 12, 16, 20]
+# Lần chạy tự động chỉ làm một bản tin từ lúc còn chừng này phút là đến giờ đăng. Chạy sớm hơn
+# (lịch dự phòng của GitHub hay trễ vài tiếng) thì vẫn tính là lượt của bản tin trước đó.
+PHUT_LAM_TRUOC = 40
 TEN_BAN_TIN = ["sáng", "trưa", "chiều", "tối"]
 # Các bản được làm cho mỗi bản tin. Thêm "ngang" nếu muốn có cả video ngang cho YouTube.
 CAC_LOAI = ["doc"]

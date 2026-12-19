@@ -11,7 +11,7 @@ name: Làm bản tin video
 
 on:
   schedule:            # giờ UTC = giờ Việt Nam trừ 7
-    - cron: '40 23,3,7,11 * * *'   # 6:40, 10:40, 14:40, 18:40 giờ Việt Nam (dự phòng, thường trễ)
+    - cron: '45 0,4,8,12 * * *'   # 7:45, 11:45, 15:45, 19:45 giờ Việt Nam: sau lần chạy chính, chỉ để dự phòng
   workflow_dispatch:
     inputs:
       ban:
@@ -59,8 +59,8 @@ jobs:
       - name: Làm bản tin
         run: |
           # Có điền số bản tin (chạy tay): làm bản đó, kể cả khi đã làm rồi.
-          # Không điền (lịch GitHub hoặc dịch vụ hẹn giờ bên ngoài): tool tự chọn bản tin sắp đến
-          # giờ đăng, và bỏ qua nếu bản đó đã làm.
+          # Không điền (lịch GitHub hoặc dịch vụ hẹn giờ bên ngoài): tool tự chọn bản tin còn không
+          # quá 40 phút là đến giờ đăng (hoặc đã qua giờ đăng), và bỏ qua nếu bản đó đã làm.
           tham_so=()
           case "$BAN_NHAP" in
             1|2|3|4) tham_so+=(--ban "$BAN_NHAP") ;;
