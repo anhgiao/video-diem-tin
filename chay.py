@@ -18,6 +18,8 @@ import argparse
 import json
 import os
 import sys
+import contextlib
+import signal
 import time
 from datetime import datetime
 
@@ -43,6 +45,25 @@ def ban_theo_gio(bay_gio):
     phut = bay_gio.hour * 60 + bay_gio.minute + ch.PHUT_LAM_TRUOC
     da_den = [i for i, gio in enumerate(ch.GIO_BAN_TIN, 1) if phut >= gio * 60]
     return da_den[-1] if da_den else None
+
+
+@contextlib.contextmanager
+def gioi_han_gio(ten_buoc):
+    """Một bước đứng im quá ch.PHUT_MOI_BUOC phút (kết nối treo, không báo lỗi) thì coi là lỗi,
+    để vòng tự thử lại làm tiếp thay vì chờ mãi. Chỉ có ở Linux và macOS."""
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def het_gio(*_):
+        raise TimeoutError("bước %s chạy quá %d phút mà chưa xong" % (ten_buoc, ch.PHUT_MOI_BUOC))
+    cu = signal.signal(signal.SIGALRM, het_gio)
+    signal.alarm(ch.PHUT_MOI_BUOC * 60)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, cu)
 
 
 def ten_ban_tin(so_ban):
@@ -401,7 +422,8 @@ def lenh_tu_dong(tham_so):
             if not tham_so.lam_lai and all((thu_muc / t).exists() for t in tep):
                 print("Đã có %s, dùng lại." % dang_lam, flush=True)
                 continue
-            ham(viec)
+            with gioi_han_gio(dang_lam):
+                ham(viec)
             sys.stdout.flush()
         dang_lam = "gửi Telegram"
         if tham_so.khong_gui:

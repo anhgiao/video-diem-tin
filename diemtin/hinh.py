@@ -181,6 +181,7 @@ def tim(thu_muc_ban_tin, bao=print):
 
     # Bước 1: gom hình ứng viên từ các kho (chưa tải).
     bai_goc, kho_hinh, loi_kho = {}, [], set()
+    bat_dau, het_gio = time.monotonic(), False
     for so_tin in sorted(tin):
         bai_goc[so_tin] = []
         for bai in du_lieu["tin"][so_tin]["bai"] if so_tin < len(du_lieu["tin"]) else []:
@@ -192,7 +193,18 @@ def tim(thu_muc_ban_tin, bao=print):
                     "trang": bai["link"], "tac_gia": ch.TEN_NGUON[bai["source"]],
                     "giay_phep": "bản quyền của báo", "mo_ta": bai["title"], "tu_khoa": ""})
         ung_vien, da_co = [], set()
-        for cum in tin[so_tin]["tu_khoa_hinh"]:
+        # Mô hình có khi trả về một danh sách từ khóa dài bất thường; tìm hết thì mất cả tiếng.
+        cac_cum = list(dict.fromkeys(c.strip() for c in tin[so_tin]["tu_khoa_hinh"] if c and c.strip()))
+        if len(cac_cum) > ch.TU_KHOA_MOI_TIN:
+            bao("  ! Tin %d có %d cụm từ khóa hình, chỉ dùng %d cụm đầu." % (
+                so_tin, len(cac_cum), ch.TU_KHOA_MOI_TIN))
+            cac_cum = cac_cum[:ch.TU_KHOA_MOI_TIN]
+        for cum in cac_cum:
+            if time.monotonic() - bat_dau > ch.PHUT_TIM_HINH * 60:
+                if not het_gio:
+                    bao("  ! Tìm hình đã quá %d phút, dừng tìm và dùng những hình đã có." % ch.PHUT_TIM_HINH)
+                het_gio = True
+                break
             for ten_kho, ham in KHO:
                 if ten_kho in loi_kho:
                     continue

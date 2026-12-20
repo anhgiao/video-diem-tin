@@ -9,6 +9,8 @@ SO_TIN = GOC / "du-lieu" / "da-dung.json"
 SO_XONG = GOC / "du-lieu" / "da-xong.json"   # các bản tin đã làm xong và gửi đi
 # Bản tin lỗi thì tự làm lại: số phút nghỉ trước mỗi lần thử lại (tổng cộng khoảng một tiếng rưỡi).
 NGHI_THU_LAI_PHUT = (2, 5, 10, 15, 20, 30)
+# Lúc chạy tự động, một bước chạy quá chừng này phút thì coi là bị treo và làm lại bước đó.
+PHUT_MOI_BUOC = 20
 # Video thành phẩm (mp4) được chép ra đây để tiện đăng.
 THU_MUC_VIDEO = Path.home() / "Desktop" / "video_hang_ngay"
 
@@ -92,6 +94,8 @@ TOC_DO_GIONG = "+0%"  # ví dụ "+10%" để đọc nhanh hơn
 GIAY_MOI_CANH = 6       # mỗi hình hiện khoảng bấy nhiêu giây
 HINH_MOI_TU_KHOA = 4   # số hình lấy từ mỗi kho cho một cụm từ khóa
 HINH_MOI_TIN = 14      # số hình tối đa tải về cho một tin
+TU_KHOA_MOI_TIN = 6    # số cụm từ khóa hình tối đa dùng cho một tin
+PHUT_TIM_HINH = 6      # tìm hình ở các kho quá chừng này phút thì dừng, dùng những hình đã có
 SO_LAN_THU_GIONG = 8   # edge-tts hay đóng kết nối ngẫu nhiên; thử lại vài lần là qua
 SAI_SO_DO_DAI = 0.08  # lệch quá mức này thì nhờ mô hình viết lại một lần
 
