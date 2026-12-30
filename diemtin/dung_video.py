@@ -65,7 +65,8 @@ def _chan(so):
 
 
 def _chu(thu_muc, ten, noi_dung):
-    """Ghi chữ ra file để đưa vào drawtext, tránh phải thoát ký tự đặc biệt."""
+    """Ghi chữ ra file để đưa vào drawtext, tránh phải thoát ký tự đặc biệt. Các drawtext đều đặt
+    expansion=none, nếu không dấu % trong chữ (như "thuế VAT 10%") làm ffmpeg báo lỗi."""
     (thu_muc / ten).write_text(noi_dung, encoding="utf-8")
     return ten
 
@@ -128,7 +129,7 @@ def dung_canh(tam, loai, stt, canh):
     rong, cao = ch.BAN[loai]["kho"]
     muc, n = canh["hinh"], canh["so_khung"]
     ten = "canh-%03d.mp4" % stt
-    nhan = "drawtext=fontfile=thuong.ttf:textfile=%s:fontsize=24:fontcolor=white@0.9:box=1:" \
+    nhan = "drawtext=fontfile=thuong.ttf:textfile=%s:expansion=none:fontsize=24:fontcolor=white@0.9:box=1:" \
            "boxcolor=black@0.45:boxborderw=8:x=w-tw-28:y=%d" % (
                _chu(tam, "nhan-%03d.txt" % stt, _nhan(muc)), BO_CUC[loai]["nhan"])
     ma_hoa = ["-an", "-frames:v", str(n), "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast",
@@ -227,16 +228,16 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
     for i, p in enumerate(phan):
         luc = "enable='between(t,%.2f,%.2f)'" % (p["bat_dau"], p["ket_thuc"])
         x, y, co = bo["tieu_de"]
-        loc.append("drawtext=fontfile=dam.ttf:textfile=%s:fontsize=%d:fontcolor=white:box=1:"
+        loc.append("drawtext=fontfile=dam.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:box=1:"
                    "boxcolor=0xB80000@0.92:boxborderw=14:x=%d:y=%d:%s" % (
                        _chu(tam, "tieu-de-%d.txt" % i, p["tieu_de"]), co, x, y, luc))
         if p["nguon"]:
             x, y, co = bo["nguon"]
-            loc.append("drawtext=fontfile=thuong.ttf:textfile=%s:fontsize=%d:fontcolor=white:box=1:"
+            loc.append("drawtext=fontfile=thuong.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:box=1:"
                        "boxcolor=black@0.6:boxborderw=10:x=%d:y=%d:%s" % (
                            _chu(tam, "nguon-%d.txt" % i, p["nguon"]), co, x, y, luc))
     if ch.WATERMARK:  # chữ mờ ở giữa khung hình, hiện suốt video
-        loc.append("drawtext=fontfile=dam.ttf:textfile=%s:fontsize=%d:fontcolor=white@0.32:"
+        loc.append("drawtext=fontfile=dam.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white@0.32:"
                    "shadowcolor=black@0.25:shadowx=2:shadowy=2:x=(w-tw)/2:y=(h-th)/2" % (
                        _chu(tam, "watermark.txt", ch.WATERMARK), 64 if loai == "doc" else 72))
     ra = thu_muc / ("video-%s.mp4" % loai)
@@ -271,7 +272,10 @@ def dung(thu_muc, loai, bao=print, gioi_han=None, phu_de=True):
         # nên đổi sang dạng phổ thông nhất: AAC-LC hai kênh 48 kHz.
         + ["-pix_fmt", "yuv420p", "-c:a", "aac", "-profile:a", "aac_low", "-ar", "48000", "-ac", "2",
            "-b:a", "128k", "-shortest", "-movflags", "+faststart"]
-        + (["-t", str(gioi_han)] if gioi_han else []) + [str(ra)], tam)
+        + (["-t", str(gioi_han)] if gioi_han else []) + ["dang-dung.mp4"], tam)
+    # Dựng ra file tạm rồi mới đổi tên: ffmpeg lỗi giữa chừng thì không để lại video hỏng mang tên
+    # thật, kẻo lần tự thử lại tưởng bước video đã xong.
+    shutil.move(str(tam / "dang-dung.mp4"), str(ra))
     shutil.rmtree(str(tam))
     return ra
 
@@ -300,9 +304,9 @@ def ve_thumbnail(thu_muc, loai):
     co_2 = 64 if loai == "doc" else 76
     giua = cao // 2
     chu = ("drawbox=x=0:y=%d:w=iw:h=%d:color=black@0.55:t=fill,"
-           "drawtext=fontfile=dam.ttf:textfile=%s:fontsize=%d:fontcolor=white:box=1:boxcolor=0xB80000@0.95:"
+           "drawtext=fontfile=dam.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:box=1:boxcolor=0xB80000@0.95:"
            "boxborderw=34:x=(w-tw)/2:y=%d,"
-           "drawtext=fontfile=dam.ttf:textfile=%s:fontsize=%d:fontcolor=white:x=(w-tw)/2:y=%d" % (
+           "drawtext=fontfile=dam.ttf:textfile=%s:expansion=none:fontsize=%d:fontcolor=white:x=(w-tw)/2:y=%d" % (
                giua - 260, 520, _chu(tam, "d1.txt", dong_1.upper()), co_1, giua - 150,
                _chu(tam, "d2.txt", dong_2), co_2, giua + 90))
     ra = thu_muc / ("thumbnail-%s.jpg" % loai)
